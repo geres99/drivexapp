@@ -1,0 +1,62 @@
+import type { ServiceItem } from '@/domain';
+
+export const serviceItems: ServiceItem[] = [
+  {
+    id: 'oil',
+    kind: 'oil',
+    title: 'Olej i filtr oleju',
+    intervalKm: 15_000,
+    intervalMonths: 12,
+    lastDoneKm: 133_800,
+    lastDoneDate: '2026-01-15',
+  },
+  {
+    id: 'air-filter',
+    kind: 'air-filter',
+    title: 'Filtr powietrza',
+    intervalKm: 30_000,
+    intervalMonths: 24,
+    lastDoneKm: 120_500,
+    lastDoneDate: '2025-05-02',
+  },
+  {
+    id: 'inspection',
+    kind: 'inspection',
+    title: 'Przegląd techniczny',
+    intervalMonths: 12,
+    lastDoneKm: 129_600,
+    lastDoneDate: '2026-02-03',
+  },
+  {
+    id: 'brake-pads',
+    kind: 'brake-pads',
+    title: 'Klocki hamulcowe (przód)',
+    intervalKm: 40_000,
+    lastDoneKm: 112_000,
+    lastDoneDate: '2024-04-10',
+  },
+  {
+    id: 'insurance',
+    kind: 'insurance',
+    title: 'Ubezpieczenie OC',
+    intervalMonths: 12,
+    lastDoneKm: 132_400,
+    lastDoneDate: '2026-03-01',
+  },
+  {
+    id: 'brake-fluid',
+    kind: 'brake-fluid',
+    title: 'Płyn hamulcowy',
+    intervalMonths: 24,
+    lastDoneKm: 141_200,
+    lastDoneDate: '2025-09-01',
+  },
+  {
+    id: 'timing-belt',
+    kind: 'timing-belt',
+    title: 'Rozrząd',
+    intervalKm: 210_000,
+    lastDoneKm: 0,
+    lastDoneDate: '2017-04-20',
+  },
+];

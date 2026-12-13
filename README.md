@@ -1,56 +1,58 @@
-# Welcome to your Expo app 👋
+# driverapp
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Ekran główny aplikacji dla kierowcy (właściciela auta) wraz z drawerem. Projekt w Expo SDK 58, React Native, TypeScript. Nie ma backendu, dane leżą lokalnie w `src/data`.
 
-## Get started
+## Uruchomienie
 
-1. Install dependencies
-
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+Wymagania: Node 24 (`.nvmrc`) oraz symulator iOS albo emulator Androida z zainstalowanym Expo Go.
 
 ```bash
-npm run reset-project
+npm install
+npx expo start      # potem "i" (iOS) albo "a" (Android)
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Testy logiki domenowej korzystają z wbudowanego runnera Node, więc nie wymagają żadnego frameworka:
 
-### Other setup steps
+```bash
+npm run test:domain
+npm run test:theme   # kontrast WCAG AA i limity odbicia sprężyn
+npm run typecheck
+npm run lint
+```
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+## Co jest na ekranie
 
-## Learn more
+- **Stan auta.** Jedna odpowiedź na pytanie „czy z autem wszystko OK”: etykieta stanu, najpilniejsza rzecz do zrobienia („Olej i filtr oleju za 480 km”) i wynik od 0 do 100. Gdy jakaś część wymaga wymiany w ciągu dwóch tygodni, karta robi się czerwona („Pilna wymiana części”).
+- **Wymaga wymiany.** AutoFixer zarabia na sprzedaży części, więc zużyte części pokazujemy głośno, na czerwono. Karta mówi, czym grozi dalsza jazda („Zużyty olej niszczy silnik”), zestawia szacowany koszt naprawy po awarii z ceną wymiany teraz (8 000 zł → 231 zł) i pokazuje gotowy zestaw dopasowany do auta. Przy każdym zamienniku widać, o ile jest tańszy od oryginału. Jeden przycisk dodaje cały zestaw do koszyka. Ta sama czerwień wraca w plakietce na przycisku „Dobierz części”, w liście serwisów i w drawerze.
+- **Przebieg.** Kierowca aktualizuje go stepperem. Każda zmiana od razu przelicza terminy, kolory, kolejność serwisów i wynik.
+- **Pasuje do Twojego auta.** To nie jest sklep. Pokazujemy tylko części kompatybilne z tym konkretnym autem (marka, model, rocznik, kod silnika) i potrzebne do serwisów, które się zbliżają.
+- **Serwis.** Pozycje posortowane według pilności. Termin liczy się z tego, co nastąpi pierwsze: kilometrów (przeliczonych na dni na podstawie średniego dziennego przebiegu) albo kalendarza. Po kliknięciu „Zrobione” pozycja płynnie przesuwa się na swoje nowe miejsce.
+- **Dobierz części (drawer).** Flow wzorowany na pl.autofixer.com: producent → model → wersja silnikowa → kategoria → części.
+  - **Krok 1:** auto jest już wybrane, bo je znamy. Na górze czerwony baner z pilnymi wymianami i przyciskiem „Dodaj wszystko do koszyka”. Do tego wykres zużycia podzespołów (tapnięcie w słupek przenosi do kategorii) i losowa porada mechanika, inna przy każdym otwarciu.
+  - **Krok 2:** kafelki kategorii ze zdjęciami.
+  - **Krok 3:** tylko części pasujące do auta. Te potrzebne na najbliższy serwis są na górze, a pilne mają czerwony pasek „Wymaga wymiany”. Przy zamiennikach widać przekreśloną cenę oryginału i rabat.
+  - **Animacja i gesty:** drawer otwiera się sprężyną bez odbicia (przeregulowanie 0,05%, kroki ok. 2%, pilnuje tego test), a zamyka gestem w dół, szybkim ruchem palca, tapnięciem w tło albo przyciskiem wstecz na Androidzie. Kroki przesuwają się w bok, elementy pojawiają się po kolei.
+  - **Haptyka:** przy otwarciu, zamknięciu, przekroczeniu progu zamknięcia, wyborze kategorii, dodaniu do koszyka i zmianie ilości.
+- **Koszyk.** Ikona z licznikiem w nagłówku, pasek koszyka w drawerze i szybkie „dodaj” na kartach części. Koszyk to modal ze zmianą ilości i podsumowaniem, które pokazuje też oszczędność na zamiennikach względem oryginałów. Zamówienie jest wyłącznie demonstracyjne.
 
-To learn more about developing your project with Expo, look at the following resources:
+„Dziś” jest na sztywno ustawione w `src/data/clock.ts`, dzięki czemu demo wygląda tak samo przy każdym uruchomieniu.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Struktura
 
-## Join the community
+```
+src/app/        trasy (Expo Router)
+src/features/   ekran główny i drawer
+src/components/ wspólne UI (BottomSheet, PressableScale, …)
+src/domain/     czysta logika biznesowa + testy (node --test)
+src/data/       dane przykładowe
+src/theme/      tokeny: kolory, odstępy, typografia, ruch
+```
 
-Join our community of developers creating universal apps.
+## Kolejne kroki
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- Testy E2E (np. Maestro): otwarcie i zamknięcie drawera, zmiana przebiegu, oznaczenie serwisu jako zrobionego.
+- Zdjęcia produktów zamiast ikon kategorii (obecne obrazy to mocki z pl.autofixer.com).
+- Wybór innego auta w kroku 1 i trwały zapis koszyka.
+- Tryb ciemny: wszystkie kolory są już tokenami w `src/theme`.
+- Prawdziwe dane o ryzyku i cenach oryginałów: koszty napraw i ceny OEM w `src/data/replacement.ts` i `src/data/parts.ts` to szacunkowe mocki.
+- Trwały zapis zmian (przebieg, wykonane serwisy) w pamięci urządzenia.
